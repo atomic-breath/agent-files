@@ -4,30 +4,30 @@ These examples illustrate the spirit of the workflow, not a fixed template. Adap
 
 ## 1. Small-task bypass (no workers needed)
 
-If the work is small, clear, and needs no independent review—like fixing a typo in a CLI help string—skip workers and extra tracking:
+If the work is small, clear, and needs no independent review—like fixing a typo in a CLI help string—skip workers, living notes, and extra tracking:
 
 > This is a single-line help-text fix in `cli/flags.py` with no behavioral or review risk, so I handled and verified it directly. Fixed line 48, ran `pytest tests/test_cli.py` (12 passed), and checked `--help` output.
 
 ## 2. Worker briefs (varied styles, always self-contained)
 
-Keep every brief self-contained so parallel workers never depend on another worker's prompt. Spin up as many workers as the task needs, and no more.
+Keep every brief self-contained so parallel workers never depend on another worker's prompt (and sandboxed or worktree workers don't have to reach outside their checkout). Spin up as many workers as the task needs, and no more.
 
 ### Parallel investigators (plain prose + structured examples)
 
-> **Investigator A (read-only, `billing-worker@main`):** Trace where failed renewal cancellation fires and how retries are currently scheduled for issue #412. Follow `billing-worker/AGENTS.md`. Use whatever search, docs, web research, or safe read-only checks you need without editing repos or shared state. Return a short, corroborated finding with exact file paths, line ranges, commit SHA, any open uncertainty, and what decision it informs. Stop and report back if behavior depends on an external contract we can't inspect or crosses into `orders-api`.
+> **Investigator A (read-only, `billing-worker@main`):** Trace where failed renewal cancellation fires and how retries are currently scheduled for issue #412. Follow `billing-worker/AGENTS.md`. Use whatever search, docs, web research, or safe read-only checks you need without editing repos or shared state. Return a short, corroborated finding with exact file paths, line ranges, commit SHA, any open uncertainty, what decision it informs, and any one-line update our living notes need. Stop and report back if behavior depends on an external contract we can't inspect or crosses into `orders-api`.
 
 ```text
 Role: Investigator B (read-only)
 Question: Do legacy clients of orders-api tolerate a new subscription status value on GET /v1/subscriptions? Return a corroborated finding.
 Inputs: orders-api@main, issue #412, orders-api/AGENTS.md.
 Tools and bounds: Full investigative access (repo/history search, local docs, web research, diagnostics, safe read-only checks). Do not edit repos or shared state.
-Return: Short finding, what you checked, exact file:line pointers and commit SHA, uncertainties, and next decision.
+Return: Short finding, what you checked, exact file:line pointers and commit SHA, uncertainties, next decision, and any proposed one-line update to living notes.
 Stop if: Compatibility depends on client repos outside our workspace.
 ```
 
-### Implementer (scoped writes)
+### Implementer (scoped writes, citing the proof map)
 
-> **Implementer (`orders-api@2c81f0a`, branch `feat/412-api`):** Add a nullable `grace_until` column on `subscriptions` and expose it on `GET /v1/subscriptions` while keeping `status: "active"` during grace (approved design for issue #412). Keep the migration backwards-compatible and leave public webhooks unchanged. Follow `orders-api/AGENTS.md`. Limit edits to migration and subscription API files on `feat/412-api` and use the `pg16-empty` test database so you don't collide with other workers. Return your commit SHA, files changed, exact test commands and log pointers, and any open uncertainties. Stop if the migration needs an `ACCESS EXCLUSIVE` lock on a hot table or affects webhook payloads.
+> **Implementer (`orders-api@2c81f0a`, branch `feat/412-api`):** Add a nullable `grace_until` column on `subscriptions` and expose it on `GET /v1/subscriptions` while keeping `status: "active"` during grace (approved design for issue #412). Keep the migration backwards-compatible and leave public webhooks unchanged. Follow `orders-api/AGENTS.md`. Limit edits to migration and subscription API files on `feat/412-api` and use the `pg16-empty` test database so you don't collide with other workers. Proof required (from proof map): run up/down migration against `pg16-empty`, run `pytest tests/test_v1_contract.py`, and hit local `GET /v1/subscriptions` to confirm the live JSON response. Save bulky logs to the initiative's `artifacts/412-api/` (outside your checkout) and return your commit SHA, files changed, exact commands and log pointers, open uncertainties, and any gotcha to add to the proof map. Stop if the migration needs an `ACCESS EXCLUSIVE` lock on a hot table or affects webhook payloads.
 
 ### Advisor (before recommending a consequential design)
 
@@ -40,14 +40,14 @@ Role: Correctness reviewer (read-only)
 Approved outcome: Issue #412 — 72-hour grace period, daily retries, immediate client banner after first failed charge, unchanged public webhooks, nullable `grace_until` with `status: "active"` during grace.
 Integrated artifact: `orders-api@8f1c209`, `billing-worker@9a3f118`, `client-web@4d20e7a`.
 Inputs: `orders-api/AGENTS.md`, `billing-worker/AGENTS.md`, `client-web/AGENTS.md`, and each repo's local review skills.
-Observed evidence: `artifacts/e2e-grace-v1.log`, per-repo test logs, migration diff.
+Observed evidence: `artifacts/e2e-grace-v1.log`, `artifacts/grace-banner-staging.png`, per-repo test logs, migration diff.
 Return: Pass/fail verdict per approved requirement, exact commits and logs checked, concrete defects or coverage gaps with file:line pointers, and residual risks.
 Stop if: Observed logs don't match the stated commits or integration fixtures cannot be verified.
 ```
 
 ### Workflow-improvement worker (periodic)
 
-> **Workflow-improvement worker (read-only on repos):** Milestone 1 (`orders-api` and `billing-worker`) just wrapped with `client-web` and integration still ahead. Review our accessible traces and logs (following `orders-api/AGENTS.md` and `billing-worker/AGENTS.md`) for where context, tokens, or time went—noisy reads, rework, or slow loops. Propose small, reversible tweaks I can try on upcoming work, or draft a proposed diff for this skill if you spot a recurring skill-level gap (don't edit installed or published skills). If things are running cleanly, say so.
+> **Workflow-improvement worker (read-only on repos):** Milestone 1 (`orders-api` and `billing-worker`) just wrapped with `client-web` and integration still ahead. Review our accessible traces, logs, and living notes (following `orders-api/AGENTS.md` and `billing-worker/AGENTS.md`) for where context, tokens, or time went—noisy reads, rework, or slow loops. Also check whether the living notes are stale or bloating, and tell me anything you couldn't work out cold from them. Propose small, reversible tweaks (or a pruned rewrite of the notes) for me to apply, or draft a proposed diff for this skill if you spot a recurring skill-level gap (don't edit installed or published skills). If things are running cleanly, say so.
 
 ## 3. What a good worker report looks like (good vs. bad)
 
@@ -59,6 +59,7 @@ Compact, verifiable returns are what actually keep the lead's context clear.
 > **Pointers:** `orders-api/docs/client-compat.md:41-58` (strict enum allowlist); `orders-api/tests/test_v1_contract.py:112-129` (fails on any value outside `active`/`past_due`/`canceled`).
 > **Uncertainty:** One mobile client repo isn't in this workspace, though the server-side contract explicitly covers it.
 > **Next decision:** Represent grace via a separate field (like `grace_until`) or a separate table instead of a new status value.
+> **Notes update:** Add legacy v1 status allowlist to boundaries; add `pytest tests/test_v1_contract.py` to API field row in proof map.
 
 **Bad return (vague, pointerless—forces the lead to re-investigate):**
 > I looked through `orders-api` and retry handling looks mostly safe, though some older clients might be picky about status fields. Let me know if you want me to check anything else.
@@ -101,17 +102,60 @@ When the human already said *"keep public webhooks unchanged unless I approve a 
   - *Quiet worker:* "Status check: send your last verified fact, next step, and any blocker in three lines."
   - *Vague investigator reply:* "Confirm whether `retry_invoice` runs inside the billing transaction and cite the exact file and line range."
 
-## 6. End-to-end three-repo walkthrough
+## 6. Living notes in two settings (owned vs. shared/corporate)
+
+Only spin up living notes once work spans multiple workers, repeated checks, or enough details that you'd otherwise re-explain them. Adapt where they live to the repo:
+
+- **Repo you own (greenfield or personal project):** Keep them right beside the code—for example, `AGENTS.md` pointing to a short plan/design doc, a terms file if jargon trips people up, a proof map in `docs/verification.md`, and repo-local review skills under `.agents/skills/`. Put bulky logs and captures in a gitignored `artifacts/` directory.
+- **Shared, corporate, or multi-repo initiative (like issue #412):** Reuse issue #412 for team-visible status and decisions, and keep private working notes and the proof map in one location outside the three repos (or in a locally excluded folder via `.git/info/exclude` if your sandbox blocks writes outside the workspace). Never split notes across repos or commit personal scratch docs to production history. Because worktree or sandboxed workers may not see untracked/external notes, paste the short slice each worker needs into its brief, and keep evidence at a path (or CI artifact) that survives worker cleanup (e.g., an `artifacts/` folder beside the private notes).
+
+### Current state vs. append-only bloat (bad vs. good)
+
+**Bad (append-only diary—balloons across tasks and forces every worker to wade through dead history):**
+> **Nov 3:** Considered a `subscription_grace_windows` join table. **Nov 4:** Advisor flagged extra join overhead on `GET /v1/subscriptions`; human approved nullable `grace_until`. Also tried `pg16-dev` DB but tests collided, so moved to `pg16-empty`. **Nov 5:** Rebased `orders-api` after hotfix…
+
+**Good (rewritten in place to present truth):**
+> **Design:** Nullable `subscriptions.grace_until`; `status` stays `"active"` during grace (legacy v1 enum allowlist). Public webhooks unchanged. Warning banner shows immediately after first failed charge.
+> **State:** `orders-api` (`8f1c209`) and `billing-worker` (`9a3f118`) done; `client-web` in progress; integrated review pending.
+
+## 7. Proof map by kind of change (illustration, not a template)
+
+Organizing checks by *kind of change*—never by task or date—lets every worker pick the cheapest valid proof and lets entries get replaced instead of appended.
+
+| Kind of change | Minimum sufficient proof | Observed result | Gotchas |
+|---|---|---|---|
+| DB migration | Up + down migration on `pg16-empty` | Existing rows read back with `grace_until` null; no table lock | Test fixtures cache schema; reset `pg16-empty` first |
+| Subscription API field | `pytest tests/test_v1_contract.py` | Local `curl` on `GET /v1/subscriptions` returns `status: "active"` + `grace_until` | Legacy v1 clients crash on any new `status` enum value |
+| Retry scheduling | `billing-worker` retry suite | Failed charge queues 3 daily retries, cancels at 72h | Must set `TZ=UTC` or the 72h window flakes |
+| Warning banner UI | `client-web` component tests | Load staging app after failed charge; save screenshot to `artifacts/` | Feature flag `grace_banner_v1` defaults off in staging |
+| Public webhooks (invariant) | Webhook payload snapshot diff | Zero diff on failed-charge and renewal events | Any new top-level field breaks partner parsers |
+
+## 8. Green CI vs. observed outcome (bad vs. good)
+
+**Bad (treats passing tests as acceptance):**
+> All 48 tests in `client-web` and the `e2e-grace` suite passed. Ready to merge.
+
+**Good (observes the actual deliverable and catches what mocked tests missed):**
+> `client-web` unit tests and `e2e-grace` passed, but loading the integrated staging build after a failed renewal showed **no warning banner** (`artifacts/grace-banner-missing.png`) because `grace_banner_v1` defaults off in staging config while the e2e fixture forced it on. Enabled the flag for the grace path in `client-web@4d20e7a`, re-verified the visible banner (`artifacts/grace-banner-staging.png`), and updated the proof-map gotcha.
+
+## 9. Graduating recurring friction into scripts and local skills
+
+Once a manual check or review rule keeps repeating, graduate it so future runs are cheaper and the proof map shrinks:
+
+- **Manual check → script:** Once workers keep hand-assembling the failed-charge + `curl` + banner check, have an implementer wrap it in `scripts/verify-grace.sh` and shrink the proof-map entry to that single command. In an owned repo, commit it; in a shared corporate repo, keep it in your initiative workspace and offer it to the team as a separate choice.
+- **Recurring review criteria → local skill or checklist:** When the same UX, performance, or domain checks keep showing up in briefs (e.g., *"check enlarged text, cancellation recovery, and no unapproved webhook changes"*), distill them into a small repo-local skill (owned repo) or checklist in your living notes (shared repo) and point reviewers at it.
+
+## 10. End-to-end three-repo walkthrough
 
 Issue #412 adds a 72-hour grace period across `client-web`, `orders-api`, and `billing-worker` (keeping public webhooks unchanged).
 
-1. **Parallel investigation:** Launch Investigators A and B in parallel and ask the human about banner timing. Investigator B returns the compact report above citing `orders-api/docs/client-compat.md:41-58`; you read just those 18 lines to confirm.
-2. **Advisor before recommending:** Before recommending a join table, a fresh read-only advisor challenges it and proposes a single nullable `grace_until` column on `subscriptions`. You present both options in decision space; the human approves `grace_until` and immediate banner display.
-3. **Scoped implementation:** Continue Investigator A into implementing `billing-worker`—granting write scope on branch `feat/412-worker` so it keeps its diagnosis—while starting a fresh implementer on `orders-api` (`feat/412-api`, `pg16-empty`).
-4. **Milestone workflow review:** After `orders-api` and `billing-worker` wrap, run a fresh workflow-improvement worker while `client-web` and integration remain ahead. It spots slow, repeated cold dependency installs and proposes using a local package cache; you try it on `client-web`, note the change in your update, and undo it if it breaks installs or stops helping. (If it spots a recurring skill-level gap instead, it returns a proposed diff for this skill for human approval.)
-5. **Rebase, selective reuse, and independent correctness review:** `orders-api@main` takes an unrelated hotfix, so you rebase `feat/412-api` to `8f1c209` and rerun `orders-api` tests while reusing unchanged `billing-worker` results (`9a3f118`). You run the integrated `e2e-grace-v1` suite across `orders-api@8f1c209`, `billing-worker@9a3f118`, and `client-web@4d20e7a` and hand `artifacts/e2e-grace-v1.log` to a fresh read-only correctness reviewer.
-6. **Catch, narrow fix, and verified sign-off:** The reviewer catches a manual-payment path in `orders-api` that fails to clear `grace_until`. An implementer fixes it in `orders-api@c4d9012` with a regression test, you rerun the integrated suite (`artifacts/e2e-grace-v2.log`, all green), and the same reviewer verifies the new commit and log and signs off.
-7. **Mid-flight scope change:** If the human instead says mid-task *"Actually, emit a new `subscription.grace_started` webhook"*, don't just patch tests—reopen the advisor critique, human contract approval, implementation, and fresh correctness review.
+1. **Kickoff & parallel investigation:** Keep team-visible status in issue #412 and start a private living-notes folder outside the three repos for boundaries and a starter proof map. Launch Investigators A and B in parallel and ask the human about banner timing. Investigator B returns the compact report above citing `orders-api/docs/client-compat.md:41-58`; you read just those 18 lines to confirm and add the enum constraint to living notes.
+2. **Advisor before recommending:** Before recommending a join table, a fresh read-only advisor challenges it and proposes a single nullable `grace_until` column on `subscriptions`. You present both options in decision space; the human approves `grace_until` and immediate banner display, and you rewrite the living notes with those settled decisions.
+3. **Scoped implementation:** Continue Investigator A into implementing `billing-worker`—granting write scope on branch `feat/412-worker` so it keeps its diagnosis—while starting a fresh implementer on `orders-api` (`feat/412-api`, `pg16-empty`). Each brief carries the relevant proof-map row; when the `billing-worker` implementer hits the `TZ=UTC` flake, it returns a one-line notes update and you add it to the proof map.
+4. **Milestone workflow review & note distillation:** After `orders-api` and `billing-worker` wrap, run a fresh workflow-improvement worker while `client-web` and integration remain ahead. It spots slow, repeated cold dependency installs (proposing a local package cache) and flags investigation detail that no longer informs any open decision; you try the cache on `client-web`, prune the living notes, note the change in your update, and undo the cache if it stops helping. (If it spots a recurring skill-level gap instead, it returns a proposed diff for this skill for human approval.)
+5. **Rebase, selective reuse, observed outcome, and independent correctness review:** `orders-api@main` takes an unrelated hotfix, so you rebase `feat/412-api` to `8f1c209`. Using the proof map, you rerun `orders-api` migration/API checks while reusing unchanged `billing-worker` results (`9a3f118`). You run the integrated `e2e-grace` suite across `orders-api@8f1c209`, `billing-worker@9a3f118`, and `client-web@4d20e7a`, verify the actual rendered banner in staging (`artifacts/grace-banner-staging.png`), and hand the commits, logs (`artifacts/e2e-grace-v1.log`), and screenshot to a fresh read-only correctness reviewer.
+6. **Catch, narrow fix, and verified sign-off:** The reviewer catches a manual-payment path in `orders-api` that fails to clear `grace_until`. An implementer fixes it in `orders-api@c4d9012` with a regression test, you rerun the integrated suite (`artifacts/e2e-grace-v2.log`, all green) and re-check the live response, and the same reviewer verifies the new commit and log and signs off.
+7. **Mid-flight scope change:** If the human instead says mid-task *"Actually, emit a new `subscription.grace_started` webhook"*, don't just patch tests—reopen the advisor critique, human contract approval, implementation, living notes/proof map, and fresh correctness review.
 8. **Unavailable reviewer fallback:** If your host cannot run a fresh correctness reviewer after step 5, leave the required review open instead of approving it yourself:
 
-> **Correctness review open (merge held).** The `e2e-grace-v1` suite passed across `orders-api@8f1c209`, `billing-worker@9a3f118`, and `client-web@4d20e7a` (`artifacts/e2e-grace-v1.log`), but no independent reviewer was available on this host. Holding merge until a fresh reviewer (human or separate session) verifies the approved outcome against these exact commits and logs.
+> **Correctness review open (merge held).** The `e2e-grace` suite passed across `orders-api@8f1c209`, `billing-worker@9a3f118`, and `client-web@4d20e7a` (`artifacts/e2e-grace-v1.log`), and the staging banner was verified (`artifacts/grace-banner-staging.png`), but no independent reviewer was available on this host. Holding merge until a fresh reviewer (human or separate session) verifies the approved outcome against these exact commits and evidence.

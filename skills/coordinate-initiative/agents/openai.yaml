@@ -1,6 +1,6 @@
 interface:
   display_name: "Coordinate Initiative"
-  short_description: "Lead complex work while protecting your context and keeping decisions with the human"
+  short_description: "Protect context, keep decisions with the human, and prove real outcomes"
 
 policy:
   allow_implicit_invocation: false
