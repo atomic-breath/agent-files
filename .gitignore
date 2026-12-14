@@ -14,3 +14,4 @@ evals/candidates/*
 !evals/candidates/b88bf53b7b0341dfeb465ff2823a802a27f5a132aacaa845c8cb9539f64ffd5e.txt
 agents/evals/candidates/*
 skills/**/evals/candidates/*
+.agents/skills/**/evals/candidates/*

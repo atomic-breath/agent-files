@@ -8,11 +8,11 @@ compatibility: Claude Code, Codex, or Cursor with shell access on macOS
 
 # agent-files sync
 
-Bring this machine's live instructions and skills up to date with `main` of `chris-mize/agent-files`. The installer copies; it never edits the repository.
+Bring this machine's live instructions and skills up to date with `main` of `atomic-breath/agent-files`. The installer copies; it never edits the repository.
 
 ## Steps
 
-1. Find the clone. Try `~/Projects/agent-files` and `~/projects/agent-files`. If neither exists, ask Chris whether to clone `https://github.com/chris-mize/agent-files.git` and where.
+1. Find the clone. Try `~/Projects/agent-files` and `~/projects/agent-files`. If neither exists, ask Chris whether to clone `https://github.com/atomic-breath/agent-files.git` and where.
 2. Run `git status --short --branch` in the clone. If there are uncommitted changes or the branch is not `main`, stop and report them; do not stash, switch, or discard.
 3. Run `git pull --ff-only`. If it fails, stop and report why.
 4. Run `./install.sh --dry-run` and read every line.

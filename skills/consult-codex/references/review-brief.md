@@ -1,6 +1,6 @@
 # Review brief
 
-Create a private temporary directory outside the project (`mktemp -d -t cross-model-review`). Fill this brief with relevant facts; omit unused fields and secrets. Keep each review result separate.
+Create a private temporary directory outside the project (`mktemp -d -t consult-review`). Fill this brief with relevant facts; omit unused fields and secrets. Keep each review result separate.
 
 ```text
 ROLE: Independent reviewer. Findings only. Do not edit, run mutating checks or

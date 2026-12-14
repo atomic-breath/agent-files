@@ -1,6 +1,7 @@
 ---
 name: adversarial-review
-description: Independently correct a proposed plan, design, implementation, or code change before approval. Use to challenge the premise, find missing requirements or invalid assumptions, identify unnecessary complexity, and recommend a simpler or more correct approach when the proposal is wrong.
+description: Review a plan, design, or code change adversarially. Use only when explicitly requested.
+disable-model-invocation: true
 license: MIT
 compatibility: Claude Code, Codex, or Cursor Agent Skills
 ---

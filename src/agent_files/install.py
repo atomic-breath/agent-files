@@ -17,7 +17,7 @@ from typing import Any, Literal, TypedDict
 
 from agent_files.repo import find_repo_root
 
-OWN_ORIGIN = "chris-mize/agent-files"
+OWN_ORIGIN = "atomic-breath/agent-files"
 BACKUP_SUFFIX = ".agent-files-backup"
 
 

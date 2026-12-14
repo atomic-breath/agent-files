@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Canonical AGENTS.md, Agent Skills, colocated evals, and a local Cursor/Codex eval host."
 readme = "README.md"
 authors = [
-    { name = "Christopher Mize", email = "95101960+chris-mize@users.noreply.github.com" }
+    { name = "Christopher Mize", email = "95101960+atomic-breath@users.noreply.github.com" }
 ]
 requires-python = ">=3.11"
 dependencies = [

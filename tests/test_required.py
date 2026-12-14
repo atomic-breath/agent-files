@@ -147,7 +147,8 @@ def test_candidate_never_calls_spawn(tmp_path: Path) -> None:
     assert results[0].status == "skipped"
 
 
-def test_promote_approve_rejected_for_non_owner(tmp_path: Path) -> None:
+@pytest.mark.parametrize("login", ["not-owner", "chris-mize"])
+def test_promote_approve_rejected_for_non_owner(tmp_path: Path, login: str) -> None:
     repo = tmp_path / "repo"
     (repo / "agents" / "evals").mkdir(parents=True)
     write_evals_file(
@@ -160,9 +161,28 @@ def test_promote_approve_rejected_for_non_owner(tmp_path: Path) -> None:
             "agents",
             approve=True,
             repo=repo,
-            login_fn=lambda: "not-owner",
+            login_fn=lambda: login,
             view_fn=lambda _url: {"body": "repro", "url": "https://example.invalid/issue/1"},
         )
+
+
+def test_promote_approve_accepts_renamed_owner(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    repo = tmp_path / "repo"
+    (repo / "agents" / "evals").mkdir(parents=True)
+    monkeypatch.setattr("agent_files.github.sync_issue_labels", lambda *_args: None)
+
+    item = promote(
+        "https://example.invalid/issue/1",
+        "agents",
+        approve=True,
+        repo=repo,
+        login_fn=lambda: "atomic-breath",
+        view_fn=lambda _url: {"body": "repro", "url": "https://example.invalid/issue/1"},
+    )
+
+    saved = load_evals_file(repo / "agents" / "evals" / "evals.json").get(item.id)
+    assert saved.source.state == EvalState.APPROVED
+    assert saved.source.approved_by == "atomic-breath"
 
 
 def test_comparison_key_mismatch_refuses_keep() -> None:

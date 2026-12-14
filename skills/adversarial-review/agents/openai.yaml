@@ -1,0 +1,7 @@
+interface:
+  display_name: "Adversarial Review"
+  short_description: "Challenge a plan or change against its requirements"
+  default_prompt: "Use $adversarial-review to challenge this plan or change against the intended outcome."
+
+policy:
+  allow_implicit_invocation: false

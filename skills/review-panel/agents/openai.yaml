@@ -1,0 +1,7 @@
+interface:
+  display_name: "Review Panel"
+  short_description: "Review designs and code with independent cross-checks"
+  default_prompt: "Use $review-panel to review this change and verify each finding."
+
+policy:
+  allow_implicit_invocation: true

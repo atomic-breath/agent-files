@@ -1,0 +1,7 @@
+interface:
+  display_name: "Consult Codex"
+  short_description: "Request a separate review through the Codex CLI"
+  default_prompt: "Use $consult-codex for an independent review of this artifact."
+
+policy:
+  allow_implicit_invocation: false

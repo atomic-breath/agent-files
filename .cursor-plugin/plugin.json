@@ -3,7 +3,7 @@
   "description": "Canonical AGENTS.md, selected Agent Skills, and colocated evals.",
   "version": "0.1.0",
   "author": { "name": "Christopher Mize" },
-  "repository": "https://github.com/chris-mize/agent-files",
+  "repository": "https://github.com/atomic-breath/agent-files",
   "license": "MIT",
   "keywords": ["agent-skills", "evals", "agents-md"],
   "skills": "./skills"

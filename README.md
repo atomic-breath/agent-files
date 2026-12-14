@@ -7,7 +7,7 @@ Canonical home for Chris Mize’s personal `AGENTS.md`, selected Agent Skills, c
 Requires [uv](https://docs.astral.sh/uv/).
 
 ```bash
-git clone https://github.com/chris-mize/agent-files.git && cd agent-files
+git clone https://github.com/atomic-breath/agent-files.git && cd agent-files
 ./install.sh --dry-run
 ./install.sh
 ./install.sh --smoke
@@ -15,9 +15,15 @@ git clone https://github.com/chris-mize/agent-files.git && cd agent-files
 
 After `git pull`, run `./install.sh` again; `--smoke` fails while the live instructions differ from the repo.
 
-`install.sh` writes `agents/AGENTS.md` to `~/AGENTS.md` (Cursor) and links `~/.codex/AGENTS.md` (Codex) and `~/.claude/CLAUDE.md` (Claude Code and the Claude desktop Code tab) to it. It copies every skill in `skills/` to `~/.agents/skills` (Codex and Cursor) and `~/.claude/skills` (Claude Code). Tools not installed on the machine are skipped. Destinations and host behavior are recorded in `docs/spike-adapters.md`. `./install.sh --uninstall` restores the previous files.
+`install.sh` writes `agents/AGENTS.md` to `~/AGENTS.md` (Cursor) and links `~/.codex/AGENTS.md` (Codex), `~/.claude/CLAUDE.md` (Claude Code and the Claude desktop Code tab), and `~/.gemini/GEMINI.md` (Antigravity and Gemini CLI) to it. It copies every skill in `skills/` to `~/.agents/skills` (Codex and Cursor) and `~/.claude/skills` (Claude Code). Tools not installed on the machine are skipped. Destinations and host behavior are recorded in `docs/spike-adapters.md`. `./install.sh --uninstall` restores the previous files.
+
+`adversarial-review`, `auto-review`, `consult-codex`, `consult-cursor`, `coordinate-initiative`, `shopping`, and `verifiable-task` are manual-only skills. Invoke them explicitly when needed. The consultation skills provide CLI instructions without an automatic cross-model review policy.
 
 For substantial work across repos or sessions, explicitly invoke [Coordinate Initiative](skills/coordinate-initiative/SKILL.md). It guides delegation, decisions, and verified acceptance. Other harnesses can read the same Markdown directly.
+
+Use `$shopping` for thorough product research, live price and availability checks, and a sourced buy-or-wait assessment for each recommendation. It uses available search and browser tools, prefers the in-app browser, and considers worthwhile cheaper compromises or budget stretches. For example: `$shopping Find a router for my 500 Mbps connection, around $200; I can wait a month for a good deal.`
+
+`improve-against-evals` is project-local under `.agents/skills/`, with a relative link from `.claude/skills/` for Claude Code. It is excluded from global installation and plugin distribution.
 
 ## Run
 
@@ -39,17 +45,19 @@ Referenced prompt files must exist and match their recorded SHA-256 hash before 
 ## Promote a GitHub issue
 
 ```bash
-agent-files promote https://github.com/chris-mize/agent-files/issues/1 --artifact agents
-agent-files promote https://github.com/chris-mize/agent-files/issues/1 --artifact agents --approve
+agent-files promote https://github.com/atomic-breath/agent-files/issues/1 --artifact agents
+agent-files promote https://github.com/atomic-breath/agent-files/issues/1 --artifact agents --approve
 ```
 
-`--approve` is allowed only when `gh api user` login is `chris-mize`. Candidates are not executed.
+`--approve` is allowed only when `gh api user` login is `atomic-breath`. Candidates are not executed.
 
 ## Layout
 
 ```
 agents/AGENTS.md
 skills/<name>/SKILL.md
+.agents/skills/improve-against-evals/SKILL.md
+.claude/skills/improve-against-evals -> ../../.agents/skills/improve-against-evals
 agents/evals/evals.json
 docs/spike-adapters.md
 ```

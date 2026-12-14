@@ -5,7 +5,7 @@ description: Use when asked to improve a skill against evals, tune AGENTS.md wor
 
 # Improve against evals
 
-Read [instruction-density.md](references/instruction-density.md) before proposing a diff. Follow `best-practices` (delete before add).
+Read [instruction-density.md](references/instruction-density.md) before proposing a diff. Delete before adding instructions.
 
 ## Loop
 

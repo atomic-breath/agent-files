@@ -1,11 +1,12 @@
 ---
 name: consult-codex
-description: Call the local Codex CLI for independent OpenAI model review or analysis from Cursor or another working agent. Use when Cursor needs Codex models or cross-family validation. Reviewers must not launch more reviewers.
+description: Request an independent review or analysis through the Codex CLI. Use only when explicitly requested.
+disable-model-invocation: true
 ---
 
 # Consult Codex
 
-Use the Codex CLI, `codex` (locate it with `command -v codex`), with existing CLI authentication. If it is not installed, use an OpenAI model through [consult-cursor](../consult-cursor/SKILL.md) instead. Follow [cross-model-validation](../cross-model-validation/SKILL.md), its [review brief](../cross-model-validation/references/review-brief.md), and [subagent supervision](../cross-model-validation/references/supervision.md). The owner keeps edits; implementation by the other harness needs a separate, explicitly scoped handoff.
+Use the Codex CLI, `codex` (locate it with `command -v codex`), with existing CLI authentication. If it is not installed, report the gap; use an OpenAI model through [consult-cursor](../consult-cursor/SKILL.md) only if that alternative is authorized. Prepare the [review brief](references/review-brief.md) and follow [reviewer supervision](references/supervision.md). Reviewers return findings and must not edit or delegate. The owner keeps edits; implementation by the other harness needs a separate, explicitly scoped handoff.
 
 At the start of a workflow or after an update/error, check `codex --version`, `codex exec --help`, and `codex login status`. Read model candidates from `models_cache.json` in the Codex home (`$CODEX_HOME`, default `$HOME/.codex`); a successful call confirms access. The catalog observed on 2026-10-11 includes `gpt-6.1-sol` (normal review) and `gpt-6-astra` (optional deeper analysis). Honor requested models; report failures rather than silently replacing them. GPT through both harnesses is still one family.
 

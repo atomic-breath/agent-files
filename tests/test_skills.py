@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -8,7 +9,14 @@ import pytest
 from agent_files.repo import find_repo_root
 
 SKILLS = find_repo_root() / "skills"
-SKILL_DIRS = sorted(p for p in SKILLS.iterdir() if p.is_dir() and not p.name.startswith("_"))
+PROJECT_SKILLS = find_repo_root() / ".agents" / "skills"
+SKILL_DIRS = sorted(
+    p
+    for root in (SKILLS, PROJECT_SKILLS)
+    if root.is_dir()
+    for p in root.iterdir()
+    if p.is_dir() and not p.name.startswith("_")
+)
 NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 LINK_RE = re.compile(r"\]\(([^)\s]+)(?:\s+['\"][^'\"]*['\"])?\)")
 MACHINE_PATH_RE = re.compile(
@@ -18,12 +26,27 @@ MACHINE_PATH_RE = re.compile(
 )
 IMPLICIT_INVOCATION = {
     "agent-files-sync": False,
+    "adversarial-review": False,
     "auto-review": False,
     "actor-critic-mode": False,
-    "coordinate-initiative": False,
     "reset-cursor-vscode-macos": False,
     "deep-research": True,
+    "review-panel": True,
+    "consult-codex": False,
+    "consult-cursor": False,
+    "coordinate-initiative": False,
+    "shopping": False,
+    "verifiable-task": False,
 }
+MANUAL_SKILLS = (
+    "adversarial-review",
+    "auto-review",
+    "consult-codex",
+    "consult-cursor",
+    "coordinate-initiative",
+    "shopping",
+    "verifiable-task",
+)
 
 
 def frontmatter(text: str) -> dict[str, str]:
@@ -36,6 +59,7 @@ def frontmatter(text: str) -> dict[str, str]:
             continue
         key, value = line.split(":", 1)
         value = value.strip()
+        assert key.strip() not in values, f"duplicate frontmatter key: {key}"
         assert not value.startswith((">", "|")), f"multiline frontmatter is not supported: {key}"
         if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
             value = value[1:-1]
@@ -70,7 +94,7 @@ def test_skill_is_portable_across_machines(skill: Path) -> None:
                 continue
             assert not target.startswith(("/", "~")), f"{path} links outside the skill: {target}"
             resolved = (path.parent / target.split("#", 1)[0].split("?", 1)[0]).resolve()
-            assert resolved.is_relative_to(SKILLS.resolve()), f"{path} links outside skills/: {target}"
+            assert resolved.is_relative_to(skill.parent.resolve()), f"{path} links outside its skills root: {target}"
             assert resolved.exists(), f"{path} links to missing path: {target}"
 
 
@@ -79,8 +103,25 @@ def test_codex_invocation_policy(name: str, allowed: bool) -> None:
     text = (SKILLS / name / "agents" / "openai.yaml").read_text(encoding="utf-8")
     match = re.search(r"allow_implicit_invocation:\s*(true|false)\s*$", text, re.MULTILINE)
     assert match is not None and (match.group(1) == "true") == allowed
+    if allowed:
+        meta = frontmatter((SKILLS / name / "SKILL.md").read_text(encoding="utf-8"))
+        assert meta.get("disable-model-invocation", "false") == "false"
 
 
-def test_coordinate_initiative_requires_explicit_invocation_in_cursor_and_claude() -> None:
-    text = (SKILLS / "coordinate-initiative" / "SKILL.md").read_text(encoding="utf-8")
-    assert frontmatter(text).get("disable-model-invocation") == "true"
+@pytest.mark.parametrize("name", MANUAL_SKILLS)
+def test_cursor_and_claude_manual_invocation(name: str) -> None:
+    meta = frontmatter((SKILLS / name / "SKILL.md").read_text(encoding="utf-8"))
+    assert meta.get("disable-model-invocation") == "true"
+
+
+def test_review_panel_profiles_identify_models_unambiguously() -> None:
+    seen: set[str] = set()
+    for profile in (SKILLS / "review-panel" / "members").glob("*.md"):
+        meta = frontmatter(profile.read_text(encoding="utf-8"))
+        assert meta.get("family", "").strip(), profile
+        models = json.loads(meta["models"])
+        assert isinstance(models, list) and models, profile
+        for model in models:
+            assert isinstance(model, str) and model and model == model.strip(), profile
+            assert model not in seen, f"ambiguous profile for {model}"
+            seen.add(model)

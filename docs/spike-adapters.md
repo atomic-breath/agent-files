@@ -88,8 +88,9 @@ The current `agent-files.toml` uses adapter-specific model lists and explicit hi
 | Codex CLI and app | `~/.codex/AGENTS.md` |
 | Cursor | `~/AGENTS.md`, as an ancestor of any workspace under the home directory (observed on both laptops) |
 | Claude Code, including the Claude desktop Code tab | `~/.claude/CLAUDE.md`, plus every `AGENTS.md` in the working directory's ancestors when the project has no `CLAUDE.md` ([memory docs](https://code.claude.com/docs/en/memory)) |
+| Antigravity / Gemini CLI | `~/.gemini/GEMINI.md` |
 
-`~/AGENTS.md` is a real file. The other two are symlinks to it, so Claude Code sees one file and does not load the same content twice. Claude desktop **Cowork** sessions skip a symlinked `~/.claude/CLAUDE.md`; Cowork is not a target.
+`~/AGENTS.md` is a real file. The other host files are symlinks to it, so Claude Code sees one file and does not load the same content twice. Claude desktop **Cowork** sessions skip a symlinked `~/.claude/CLAUDE.md`; Cowork is not a target.
 
 ## Where each host reads user skills
 
@@ -110,7 +111,7 @@ create = ["~/.agents/skills"]
 
 [instructions]
 file = "~/AGENTS.md"
-links = ["~/.codex/AGENTS.md", "~/.claude/CLAUDE.md"]
+links = ["~/.codex/AGENTS.md", "~/.claude/CLAUDE.md", "~/.gemini/GEMINI.md"]
 ```
 
 Install copies `agents/AGENTS.md` to `file`, points each link at it, and copies every `skills/<name>` into each skill destination. A destination whose parent directory is missing (the tool is not installed on this machine) is skipped unless it is listed in `create`. A symlink is replaced, never written through. A real instruction file is moved to `<name>.agent-files-backup`; a skill folder that differs from the repo and was not installed by a previous run is moved under `~/.agent-files-backups/`, outside every skill directory. `--uninstall` restores what was there before the first install.

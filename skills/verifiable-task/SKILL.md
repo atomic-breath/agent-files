@@ -1,6 +1,7 @@
 ---
 name: verifiable-task
-description: Clarify the goal, agree on how to verify it, then do the work. Use when the user invokes verifiable-task or wants to settle intent and success criteria before execution.
+description: Agree on the goal and verification before doing the work. Use only when explicitly requested.
+disable-model-invocation: true
 license: MIT
 ---
 

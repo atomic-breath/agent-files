@@ -1,11 +1,12 @@
 ---
 name: consult-cursor
-description: Call Cursor's local Agent CLI for independent review or analysis, including Claude Opus 5.5 and Grok 4.7, from Codex or another working agent. Use for cross-family validation or a requested Cursor model. Reviewers must not launch more reviewers.
+description: Request an independent review or analysis through the Cursor CLI. Use only when explicitly requested.
+disable-model-invocation: true
 ---
 
 # Consult Cursor
 
-Use the Cursor Agent CLI, `agent` (also named `cursor-agent`); locate it with `command -v agent`. The `cursor` command launches the editor. Follow [cross-model-validation](../cross-model-validation/SKILL.md), its [review brief](../cross-model-validation/references/review-brief.md), and [subagent supervision](../cross-model-validation/references/supervision.md). The owner keeps edit responsibility.
+Use the Cursor Agent CLI, `agent` (also named `cursor-agent`); locate it with `command -v agent`. The `cursor` command launches the editor. Prepare the [review brief](../consult-codex/references/review-brief.md) and follow [reviewer supervision](../consult-codex/references/supervision.md). Reviewers return findings and must not edit or delegate. The owner keeps edit responsibility.
 
 Run `agent --version`, `agent --help`, and `agent models` at the start of a workflow or after an update/error. Use exact IDs from the live list. These were available on 2026-10-11:
 
