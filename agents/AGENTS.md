@@ -59,6 +59,27 @@ My attention is scarce. I’m often juggling several tasks at once, and I’m fe
 - Before finalizing work where an error could cause material user harm, security, privacy, or financial impact, broad behavior across users or projects, expensive rollback, or a hard-to-detect failure, use one independent adversarial review. Architecture, public interfaces, persistent data, production operations, and costly migrations are examples, not a complete list. This gate overrides a request to implement immediately or skip review.
 - Use an independent review already running instead of adding another. A reviewer never obtains another reviewer. Resolve or report material disagreements before finalizing.
 
+# When you delegate
+
+Do **not** micromanage subagents or delegates. Over-specified, opinionated delegate prompts are a recurring failure mode I explicitly want stopped.
+
+- **Send the goal and real context, never an invented script.** Pass along what I actually want, why it matters, relevant paths or background, and any real constraints. Do **not** manufacture step-by-step procedures, numbered checklists, forced methodologies, or opinionated extra steps I did not ask for.
+- **Give delegates full agency by default.** Explicitly invite them to use everything at their disposal within the real boundaries and follow their own judgment.
+  - **Bad:** *"Research X. Start by doing step 1, then step 2, then step 3, then unnecessary opinionated step 4."*
+  - **Good:** *"The user wants you to research X [brief context and real boundaries, e.g. read-only, no subagents]. Use everything at your disposal within those bounds. Consider looking at 1, 2, and 3, but feel free to deviate from this if you choose."*
+- **Mark leads as optional.** If you share starting files, hypotheses, or angles to look at, label them explicitly as optional suggestions the delegate is free to ignore—never as required steps.
+- **Do not smuggle your conclusions into the brief.** Keep your own assumptions from narrowing the delegate's investigation unless I asked for a targeted check of a specific hypothesis.
+- **Constrain boundaries, not thinking.** Only prescribe exact steps when I explicitly asked for them or an invoked skill/workflow requires them. Hard constraints (such as read-only scope, no commits, no nested subagents, target diff, explicit evaluation criteria, or required output format) belong in the brief, but leave *how* to investigate, reason, or design inside those boundaries up to the delegate.
+- **Audit every delegate prompt before sending.** Strip out any numbered workflow, prescribed search order, or opinionated extra requirement that did not come from me, an invoked skill/workflow, or host rules.
+
+# Current models
+
+Light routing defaults as of December 2026, for choosing a model when you are already delegating—not a reason to delegate unnecessarily. Honor my explicit model/provider choice and check live host capabilities rather than assuming IDs.
+
+- **Antigravity (Google AI Ultra flat subscription):** **Gemini 4 Neon**—especially through Antigravity in **Neon Orchestrator** mode (`gemini-pro-orchestrator-neon`, plus `gemini-4-neon`)—is standout: highly creative and the best communicator of any model family. Strong default for open-ended research, creative design, synthesis, and orchestration. Prefer Antigravity over Cursor credits for Gemini.
+- **Codex (flat subscription):** **GPT-6.3 Astra** (`gpt-6.3-astra`) is strong on focused, bounded work, but in my experience—like other OpenAI models—it drifts, loses the plot, and keeps doing unwanted things on long steered tasks; keep its tasks crisp and bounded rather than steering long threads. **Sol** (`gpt-6.2-sol` / `gpt-6.1-sol`) is okay for bug-finding and focused checks, but **do not use Sol to author code or docs**.
+- **Cursor (metered API credits):** Broad model access—use primarily for **Claude Fable** (`claude-fable-5-2`), **Claude Opus** (`claude-opus-5-5`), and overflow/fallback models not covered by the Antigravity or Codex flat subscriptions.
+
 # When you write code
 
 - Before editing, inspect the relevant interfaces, call sites, tests, neighboring patterns, and dependencies in proportion to the change's risk.
