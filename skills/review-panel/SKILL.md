@@ -22,5 +22,5 @@ Review the proposed solution **and the decision to solve it that way**. Use inde
 
    > for every conceptual change here - is this even the right way to go about it? Is there a better, more obvious, easier, simpler, or more performant way to do this that the current implementation is missing?
 
-3. Collect independent category scores. Cross-check **every finding** for truth and practical significance before acting on it. Author agreement or reviewer consensus alone settles neither.
-4. For a hill climb, performance objective or credible opportunity to change approach, use [exploration](references/exploration.md). Re-review changed work with fresh reviewers. Report the best verified state and why the run ended.
+3. Collect independent category scores. Cross-check **every claimed defect or risk, below-target deduction and finding you plan to use or recommend** for truth and practical significance before acting on it. Author agreement or reviewer consensus alone settles neither.
+4. For a hill climb, performance objective or credible opportunity to change approach, use [exploration](references/exploration.md). Re-review changed work with fresh reviewers. Stop for stagnation after three consecutive flat revisions by default. Compare successive full results for movement and the best verified version for promotion. No default total round cap applies. Report the best verified state and why the run ended.
