@@ -17,7 +17,7 @@ Review the proposed solution **and the decision to solve it that way**. Use inde
 
 ## Lead procedure
 
-1. Follow [the workflow](references/workflow.md) for selection, scoring, verification and the verdict. Use [the T3 adapter](references/t3-code.md) when running in T3. Consult the headers under [members](members/) to match current strengths to this task.
+1. Follow [the workflow](references/workflow.md) for selection, scoring, verification and the verdict. Use [the T3 adapter](references/t3-code.md) when running in T3. Consult the headers under [members](members/) to choose complementary models and calibrate how you read their findings.
 2. Choose relevant [rubrics](references/rubrics.md) before review. Identify the conceptual decisions that can independently be kept, replaced or removed. Give **every reviewer** this exact question for each decision.
 
    > for every conceptual change here - is this even the right way to go about it? Is there a better, more obvious, easier, simpler, or more performant way to do this that the current implementation is missing?

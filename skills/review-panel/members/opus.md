@@ -1,9 +1,11 @@
 ---
 models: ["claude-opus-5-5"]
 family: Anthropic
-summary: Simpler alternatives, abstraction quality, ownership and readability
+summary: Reliable Anthropic reviewer; a bit verbose and can miss legitimate bugs, so pair with another family for correctness
 ---
 
-Ask what to delete or reuse and request the smallest complete alternative. Check that suggested simplifications remove real maintenance costs and avoid adding machinery.
+Reliable general reviewer for cross-family coverage across all selected rubrics. Outputs tend to be a bit verbose—ask for concise, concrete evidence rather than long narrative explanations.
 
-December 2026 · Provisional. In a local council design review, it separated experimentation from independent scoring and questioned duplicate guidance. [Developer accounts](https://www.reddit.com/r/ClaudeCode/comments/1yfabnl/whats_your_goto_to_limit_claude_from_over/) also describe overengineering on larger plans.
+Watch for two blind spots: it can miss some legitimate bugs (do not treat a clean pass from Opus alone as sufficient correctness coverage—pair it with another family for defect finding), and on larger plans it can occasionally overengineer if not pushed toward the smallest complete change.
+
+December 2026 · Provisional for 5.5. Local experience finds it reliable but somewhat verbose and prone to missing some legitimate defects; [developer accounts](https://www.reddit.com/r/ClaudeCode/comments/1yfabnl/whats_your_goto_to_limit_claude_from_over/) also note occasional overengineering on larger plans.
