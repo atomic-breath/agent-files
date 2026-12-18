@@ -1,4 +1,4 @@
-"""Spawn auto-review via the default Runner."""
+"""Spawn review-panel via the default Runner."""
 
 from __future__ import annotations
 
@@ -84,7 +84,7 @@ def review_gate(
     spec = RunSpec(
         eval_id=eval_id or 0,
         prompt=(
-            "Follow the auto-review skill on this diff/eval. "
+            "Follow the review-panel skill on this diff/eval. "
             'Write verdict ready|ready with changes|not ready to stdout as JSON '
             '{"verdict": "...", "findings": []}'
         ),
@@ -93,7 +93,7 @@ def review_gate(
         timeout_seconds=cfg.timeout_seconds,
         crowded=False,
         artifact="review",
-        overlay_root=root / "skills" / "auto-review",
+        overlay_root=root / "skills" / "review-panel",
         fixture_relpaths=[],
         plugin_dir=None,
         env={},

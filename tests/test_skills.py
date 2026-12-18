@@ -25,27 +25,13 @@ MACHINE_PATH_RE = re.compile(
     r"(?<![A-Za-z])[A-Za-z]:[\\/]|\\\\)"
 )
 IMPLICIT_INVOCATION = {
-    "agent-files-sync": False,
-    "adversarial-review": False,
-    "auto-review": False,
-    "actor-critic-mode": False,
-    "reset-cursor-vscode-macos": False,
-    "deep-research": True,
+    "coordinate-initiative": True,
     "review-panel": True,
-    "consult-codex": False,
-    "consult-cursor": False,
-    "coordinate-initiative": False,
-    "shopping": False,
-    "verifiable-task": False,
+    "shopping": True,
 }
-MANUAL_SKILLS = (
-    "adversarial-review",
-    "auto-review",
-    "consult-codex",
-    "consult-cursor",
+PHRASE_GATED_SKILLS = (
     "coordinate-initiative",
     "shopping",
-    "verifiable-task",
 )
 
 
@@ -98,20 +84,31 @@ def test_skill_is_portable_across_machines(skill: Path) -> None:
             assert resolved.exists(), f"{path} links to missing path: {target}"
 
 
+def test_all_global_skills_have_explicit_policy_entries() -> None:
+    actual = {p.name for p in SKILLS.iterdir() if p.is_dir() and not p.name.startswith("_")}
+    assert actual == set(IMPLICIT_INVOCATION)
+
+
 @pytest.mark.parametrize("name,allowed", sorted(IMPLICIT_INVOCATION.items()))
 def test_codex_invocation_policy(name: str, allowed: bool) -> None:
     text = (SKILLS / name / "agents" / "openai.yaml").read_text(encoding="utf-8")
     match = re.search(r"allow_implicit_invocation:\s*(true|false)\s*$", text, re.MULTILINE)
     assert match is not None and (match.group(1) == "true") == allowed
-    if allowed:
-        meta = frontmatter((SKILLS / name / "SKILL.md").read_text(encoding="utf-8"))
-        assert meta.get("disable-model-invocation", "false") == "false"
-
-
-@pytest.mark.parametrize("name", MANUAL_SKILLS)
-def test_cursor_and_claude_manual_invocation(name: str) -> None:
     meta = frontmatter((SKILLS / name / "SKILL.md").read_text(encoding="utf-8"))
-    assert meta.get("disable-model-invocation") == "true"
+    if allowed:
+        assert meta.get("disable-model-invocation", "false") == "false"
+    else:
+        assert meta.get("disable-model-invocation") == "true"
+
+
+@pytest.mark.parametrize("name", PHRASE_GATED_SKILLS)
+def test_phrase_gated_skills_use_implicit_activation_phrases(name: str) -> None:
+    meta = frontmatter((SKILLS / name / "SKILL.md").read_text(encoding="utf-8"))
+    assert "disable-model-invocation" not in meta
+    description = meta["description"]
+    assert description.startswith("Invoke this skill when the user asks to ")
+    assert "Invoke manually" not in description
+    assert "Use only when explicitly requested" not in description
 
 
 def test_review_panel_profiles_identify_models_unambiguously() -> None:

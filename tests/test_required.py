@@ -408,7 +408,7 @@ def test_git_porcelain_unchanged_after_fake_run(tmp_path: Path) -> None:
 
 def test_crowded_fixture_excludes_artifact(tmp_path: Path) -> None:
     repo = tmp_path / "repo"
-    for name in ("auto-review", "best-practices"):
+    for name in ("review-panel", "shopping"):
         skill = repo / "skills" / name
         skill.mkdir(parents=True)
         (skill / "SKILL.md").write_text(f"# {name}\n")
@@ -418,10 +418,10 @@ def test_crowded_fixture_excludes_artifact(tmp_path: Path) -> None:
         filler.mkdir(parents=True)
         (filler / "SKILL.md").write_text(f"filler-0{i}\n")
     dest = tmp_path / "plugin"
-    ids = assemble_plugin(repo, artifact="skills/auto-review", dest=dest, crowded=True)
-    assert "auto-review" not in ids
+    ids = assemble_plugin(repo, artifact="skills/review-panel", dest=dest, crowded=True)
+    assert "review-panel" not in ids
     assert "filler-01" in ids
-    assert (dest / "skills" / "auto-review").exists() is False
+    assert (dest / "skills" / "review-panel").exists() is False
 
 
 def test_cli_empty_models_exits_2(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -548,17 +548,16 @@ def test_report_keep_compare_refuses_key_mismatch(tmp_path: Path, monkeypatch: p
     assert "comparison_key mismatch" in text
 
 
-def test_review_plugin_includes_auto_and_adversarial(tmp_path: Path) -> None:
+def test_review_plugin_includes_review_panel(tmp_path: Path) -> None:
     repo = tmp_path / "repo"
-    for name in ("auto-review", "adversarial-review", "best-practices"):
+    for name in ("review-panel", "shopping"):
         skill = repo / "skills" / name
         skill.mkdir(parents=True)
         (skill / "SKILL.md").write_text(f"# {name}\n")
     dest = tmp_path / "plugin"
     ids = assemble_plugin(repo, artifact="review", dest=dest, crowded=False)
-    assert "auto-review" in ids
-    assert "adversarial-review" in ids
-    assert "best-practices" not in ids
+    assert "review-panel" in ids
+    assert "shopping" not in ids
 
 
 def test_promote_eval3_only_when_unbound(tmp_path: Path) -> None:

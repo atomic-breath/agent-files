@@ -1,7 +1,0 @@
-interface:
-  display_name: "Verifiable Task"
-  short_description: "Agree on the goal and prove the work is done"
-  default_prompt: "Use $verifiable-task to agree on the goal and how to verify it, then do the work."
-
-policy:
-  allow_implicit_invocation: false

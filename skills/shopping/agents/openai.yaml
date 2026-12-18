@@ -4,4 +4,4 @@ interface:
   default_prompt: "Use $shopping to research what fits my needs, compare available offers, and tell me whether to buy now or wait."
 
 policy:
-  allow_implicit_invocation: false
+  allow_implicit_invocation: true

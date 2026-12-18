@@ -166,7 +166,14 @@ def _clear(record: InstructionRecord) -> None:
         _remove(dest)
 
 
-def _restore(record: InstructionRecord) -> str | None:
+def _symlink_target_path(dest: Path, previous: str) -> Path:
+    target = Path(previous).expanduser()
+    if not target.is_absolute():
+        return Path(os.path.normpath(dest.parent / target))
+    return Path(os.path.normpath(target))
+
+
+def _restore(record: InstructionRecord, *, removed_targets: set[Path] | None = None) -> str | None:
     """Undo one install record. Returns a reason when the original cannot be restored, leaving dest alone."""
     dest = Path(record["dest"])
     kind, previous = record.get("previous_kind", "absent"), record.get("previous")
@@ -176,6 +183,8 @@ def _restore(record: InstructionRecord) -> str | None:
         return f"{dest.parent} no longer exists" if kind == "backup" else None
     _remove(dest)
     if kind == "symlink" and previous is not None:
+        if removed_targets and _symlink_target_path(dest, previous) in removed_targets:
+            return None
         os.symlink(previous, dest)
     elif kind == "backup" and previous is not None:
         Path(previous).rename(dest)
@@ -248,12 +257,26 @@ def _uninstall(
     records: dict[str, InstructionRecord], manifest: _Manifest, dry_run: bool, keys: list[str] | None = None
 ) -> list[str]:
     actions: list[str] = []
-    for dest in reversed(list(records) if keys is None else keys):
+    selected = list(records) if keys is None else keys
+    removed_targets = {
+        Path(os.path.normpath(Path(dest).expanduser()))
+        for dest in selected
+        if records[dest].get("previous_kind", "absent") == "absent"
+    }
+    for dest in reversed(selected):
         record = records[dest]
-        actions.append(f"restore {dest} ({record['previous_kind']}: {record['previous']})")
+        previous = record.get("previous")
+        if (
+            record.get("previous_kind") == "symlink"
+            and previous is not None
+            and _symlink_target_path(Path(dest), previous) in removed_targets
+        ):
+            actions.append(f"remove {dest} (symlink target also removed: {previous})")
+        else:
+            actions.append(f"restore {dest} ({record['previous_kind']}: {previous})")
         if dry_run:
             continue
-        problem = _restore(record)
+        problem = _restore(record, removed_targets=removed_targets)
         if problem:
             actions[-1] = f"leave {dest} ({problem})"
             continue
@@ -294,7 +317,7 @@ def _install_skills(root: Path, config: InstallConfig, manifest: _Manifest, *, d
             shutil.copytree(skill, target, symlinks=True, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     stale = [dest for dest in manifest.copied if dest not in configured]
     for line in _uninstall(manifest.copied, manifest, dry_run, stale):
-        actions.append(f"remove stale {line.removeprefix('restore ')}")
+        actions.append(f"remove stale {line.removeprefix('restore ').removeprefix('remove ')}")
     return actions
 
 

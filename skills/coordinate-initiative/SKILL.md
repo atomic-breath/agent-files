@@ -1,7 +1,6 @@
 ---
 name: coordinate-initiative
-description: Lead substantial work across repositories or agents to reduce human cognitive overhead, protect your working context, and prove real outcomes.
-disable-model-invocation: true
+description: Invoke this skill when the user asks to coordinate or orchestrate an initiative, multi-repo effort, or multi-agent project. Leads substantial work across repositories or agents to reduce human cognitive overhead, protect working context, and prove real outcomes.
 license: MIT
 ---
 

@@ -3,4 +3,4 @@ interface:
   short_description: "Reduce human load, protect context, and prove real outcomes"
 
 policy:
-  allow_implicit_invocation: false
+  allow_implicit_invocation: true

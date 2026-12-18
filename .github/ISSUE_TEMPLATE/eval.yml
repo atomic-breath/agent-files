@@ -28,9 +28,9 @@ body:
       label: Artifact path
       options:
         - agents
-        - skills/best-practices
-        - skills/auto-review
-        - skills/adversarial-review
+        - skills/coordinate-initiative
+        - skills/review-panel
+        - skills/shopping
         - .agents/skills/improve-against-evals
     validations:
       required: true

@@ -2,7 +2,7 @@
 
 This repository is the source of truth for Chris Mize’s personal `agents/AGENTS.md`, selected Agent Skills, and colocated evals.
 
-- Follow `auto-review` (which uses `adversarial-review`) at freeze, keep, and prune-approve gates.
+- Follow `review-panel` at freeze, keep, and prune-approve gates.
 - Follow `improve-against-evals` when tuning wording against frozen evals.
 
 Do not paste skill procedures into this file. Point at skills by name.

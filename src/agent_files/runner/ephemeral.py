@@ -95,10 +95,9 @@ def assemble_plugin(
         encoding="utf-8",
     )
     if artifact == "review":
-        for name in ("auto-review", "adversarial-review"):
-            src = (repo / "skills" / name)
-            if src.is_dir():
-                copy_fixture(src, skills_dest / name)
+        src = repo / "skills" / "review-panel"
+        if src.is_dir():
+            copy_fixture(src, skills_dest / "review-panel")
         return crowded_skill_ids(skills_dest, exclude=None)
     exclude: str | None = None
     if artifact.startswith("skills/"):

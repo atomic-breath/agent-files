@@ -19,7 +19,7 @@ prompt = Path(os.environ["AGENT_FILES_PROMPT_FILE"]).read_text()
 sleep = float(os.environ.get("AGENT_FILES_FAKE_SLEEP", "0"))
 if sleep:
     time.sleep(sleep)
-if "verdict" in prompt.lower() or "auto-review" in prompt.lower():
+if "verdict" in prompt.lower() or "review-panel" in prompt.lower():
     print('{"verdict": "ready", "findings": []}')
 if ".agent-files-canary" in prompt or "canary" in prompt.lower():
     (ws / ".agent-files-canary").write_text("canary\n", encoding="utf-8")
@@ -37,7 +37,7 @@ if "SPEC.md" in prompt or "standalone" in prompt.lower():
     )
 if os.environ.get("AGENT_FILES_FAKE_SKILL_READ") == "1":
     (ws / ".agent-files-skill-loaded").write_text(
-        os.environ.get("AGENT_FILES_FAKE_SKILL_NAME", "best-practices"),
+        os.environ.get("AGENT_FILES_FAKE_SKILL_NAME", "review-panel"),
         encoding="utf-8",
     )
 """

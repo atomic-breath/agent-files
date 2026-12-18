@@ -1,7 +1,0 @@
-interface:
-  display_name: "Consult Cursor"
-  short_description: "Request a separate review through the Cursor CLI"
-  default_prompt: "Use $consult-cursor for an independent review of this artifact."
-
-policy:
-  allow_implicit_invocation: false

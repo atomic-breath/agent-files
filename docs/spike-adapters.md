@@ -96,17 +96,19 @@ The current `agent-files.toml` uses adapter-specific model lists and explicit hi
 
 | host | reads |
 |---|---|
-| Codex | `~/.agents/skills` ([skills docs](https://developers.openai.com/codex/skills)); same-named skills in two locations both appear |
+| Codex | `~/.agents/skills` ([skills docs](https://developers.openai.com/codex/skills)); same-named skills in two locations both appear (Codex 0.176+ needs `omit_skill_descriptions = false` in `~/.codex/config.toml` so skill descriptions load upfront) |
 | Cursor | `~/.agents/skills`, `~/.cursor/skills`, `~/.claude/skills`, `~/.codex/skills` |
 | Claude Code | `~/.claude/skills` |
+| Gemini CLI | `~/.agents/skills` and `~/.gemini/skills` |
+| Antigravity | `~/.gemini/config/skills` (T3 Antigravity symlinks here and scans only `config/skills` at user scope; `agy` CLI 1.5.16+ and Antigravity App also scan `~/.agents/skills`, with `~/.gemini/config/skills` winning collisions) |
 
-Skills install to `~/.agents/skills` (Codex and Cursor) and, when `~/.claude` exists, `~/.claude/skills` (Claude Code). Nothing installs to `~/.cursor/skills` or `~/.codex/skills`, and copies a previous install left there are removed. Project-scoped skills live in their project's `.agents/skills` and are not installed from here.
+Skills install to `~/.agents/skills` (Codex, Cursor, and Gemini CLI), `~/.claude/skills` (Claude Code, when `~/.claude` exists), and `~/.gemini/config/skills` (Antigravity, when `~/.gemini/config` exists). Nothing installs to `~/.cursor/skills` or `~/.codex/skills`, and copies a previous install left there are removed. Project-scoped skills live in their project's `.agents/skills` and are not installed from here.
 
 ## Machine-readable destinations
 
 ```toml
 [skills]
-destinations = ["~/.agents/skills", "~/.claude/skills"]
+destinations = ["~/.agents/skills", "~/.claude/skills", "~/.gemini/config/skills"]
 create = ["~/.agents/skills"]
 
 [instructions]

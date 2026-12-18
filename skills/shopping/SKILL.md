@@ -1,7 +1,6 @@
 ---
 name: shopping
-description: Explicitly research a purchase in depth, compare live offers and stock, and assess price history and buy-versus-wait timing. Invoke manually as $shopping.
-disable-model-invocation: true
+description: Invoke this skill when the user asks to shop for a product, research a purchase, compare live offers, or decide whether to buy now versus wait.
 ---
 
 # Shopping
